@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>料理人プロフェッショナル開発フレームワーク</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <!-- 
+    パレット: 鮮やかなプロフェッショナル
+    プライマリ: #2563EB (Blue 600)
+    セカンダリ: #06B6D4 (Cyan 500)
+    アクセント: #F97316 (Orange 500)
+    背景: #F8FAFC (Slate 50)
+    -->
+
+    <style>
+        body { font-family: 'Noto Sans JP', sans-serif; background-color: #F8FAFC; color: #1E293B; }
+        .chart-container { 
+            position: relative; 
+            width: 100%; 
+            max-width: 800px; 
+            margin-left: auto; 
+            margin-right: auto; 
+            height: 400px; 
+            max-height: 500px; 
+        }
+        @media (max-width: 768px) {
+            .chart-container { height: 300px; }
+        }
+        .card { background-color: white; border-radius: 0.75rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); padding: 1.5rem; margin-bottom: 2rem; }
+        .gradient-text {
+            background: linear-gradient(to right, #2563EB, #06B6D4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        /* スムーススクロール */
+        html { scroll-behavior: smooth; }
+    </style>
+    <!-- NO SVG, NO MERMAID JS, NO COMMENT IN OUTPUT -->
+</head>
+<body class="antialiased">
+
+    <!-- ヘッダー -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-slate-800">料理人育成<span class="text-blue-600">フレームワーク</span></h1>
+            <nav class="hidden md:flex space-x-8">
+                <a href="#structure" class="text-slate-600 hover:text-blue-600 transition">3軸モデル</a>
+                <a href="#matrix" class="text-slate-600 hover:text-blue-600 transition">能力マトリックス</a>
+                <a href="#entrustment" class="text-slate-600 hover:text-blue-600 transition">信頼の判定</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+
+        <!-- イントロダクション -->
+        <section class="text-center space-y-4">
+            <h2 class="text-4xl md:text-5xl font-black text-slate-900 tracking-tight">
+                見習いから<span class="gradient-text">料理長（シェフ）</span>へ
+            </h2>
+            <p class="text-xl text-slate-600 max-w-3xl mx-auto">
+                医学教育のCBMEモデルを応用した、データに基づく料理人育成。
+                「コンピテンシー」「EPA」「マイルストーン」を通じて、独り立ちへの軌跡を可視化します。
+                本フレームワークはCBMEを説明するための擬似モデルのため、
+                実際の料理人育成モデルとしては検証されていませんのでご注意ください
+            </p>
+        </section>
+
+        <!-- セクション 1: 3軸モデルの概念 -->
+        <section id="structure">
+            <div class="mb-8">
+                <h3 class="text-2xl font-bold text-slate-800">1. 成長を定義する3つの軸</h3>
+                <p class="text-slate-600 mt-2">料理人の成長は、単なる「修行期間」ではなく、以下の3つの直交する要素で測定されます。</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="card border-t-4 border-blue-500">
+                    <h3 class="text-xl font-bold mb-2 text-slate-800">X軸：コンピテンシー</h3>
+                    <p class="text-sm text-slate-500 mb-4 uppercase tracking-wide font-semibold">【能力の成分】</p>
+                    <p class="text-slate-600">職務に必要な個別の「原子的な能力」。レシピの材料のように、実力の構成要素となります。</p>
+                    <div class="mt-4 bg-blue-50 p-3 rounded text-blue-800 font-mono text-sm">
+                        例：包丁技術、味付け、衛生意識
+                    </div>
+                </div>
+                <div class="card border-t-4 border-cyan-500">
+                    <h3 class="text-xl font-bold mb-2 text-slate-800">Y軸：EPA</h3>
+                    <p class="text-sm text-slate-500 mb-4 uppercase tracking-wide font-semibold">【実践の場・業務】</p>
+                    <p class="text-slate-600">信頼に基づく専門的業務。複数の能力を統合し、責任を持って完遂すべきプロの仕事の単位です。</p>
+                    <div class="mt-4 bg-cyan-50 p-3 rounded text-cyan-800 font-mono text-sm">
+                        例：焼き場を任せる、新メニュー開発
+                    </div>
+                </div>
+                <div class="card border-t-4 border-orange-500">
+                    <h3 class="text-xl font-bold mb-2 text-slate-800">Z軸：マイルストーン</h3>
+                    <p class="text-sm text-slate-500 mb-4 uppercase tracking-wide font-semibold">【成長の階段】</p>
+                    <p class="text-slate-600">個別の能力が時間とともに進化するプロセス（Lv.1〜5）。</p>
+                    <div class="mt-4 bg-orange-50 p-3 rounded text-orange-800 font-mono text-sm">
+                        Lv.4 ＝ 「自立（信頼）」の基準
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- セクション 2: 能力の分類（サンバースト図） -->
+        <section class="card">
+            <div class="mb-6 border-b pb-4">
+                <h3 class="text-2xl font-bold text-slate-800">2. コンピテンシーの分類学</h3>
+                <p class="text-slate-600 mt-2">
+                    料理人の実力は、大きく5つの領域、13のサブ・コンピテンシーに分解されます。
+                    どの領域に強みがあり、どこに課題があるかを分析するための地図です。
+                </p>
+            </div>
+            
+            <div id="sunburstChart" class="w-full h-[500px]"></div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mt-6 text-center text-xs font-semibold">
+                <div class="text-blue-600">A. 食材リテラシー</div>
+                <div class="text-cyan-600">B. ツール・マスタリー</div>
+                <div class="text-teal-600">C. テクニカル・スキル</div>
+                <div class="text-indigo-600">D. プレゼンテーション</div>
+                <div class="text-orange-600">E. プロ意識・連携</div>
+            </div>
+        </section>
+
+        <!-- セクション 3: 業務と能力の相関（ヒートマップ） -->
+        <section id="matrix" class="card bg-slate-900 text-white">
+            <div class="mb-6">
+                <h3 class="text-2xl font-bold text-white">3. 責任と能力のマトリックス</h3>
+                <p class="text-slate-300 mt-2">
+                    「信頼のレシピ」を可視化したマトリックスです。各業務（EPA）を独りで任せるために必要な、
+                    <strong>各能力の最小到達レベル（マイルストーン）</strong>を定義しています。
+                </p>
+                <div class="flex items-center mt-4 text-sm">
+                    <span class="w-3 h-3 bg-[#0d2a61] mr-2 inline-block rounded-full"></span> Lv.1（見習い）
+                    <span class="mx-2 text-slate-500">→</span>
+                    <span class="w-3 h-3 bg-[#f97316] mr-2 inline-block rounded-full"></span> Lv.5（指導者）
+                </div>
+            </div>
+
+            <div id="heatmapChart" class="w-full h-[600px]"></div>
+            
+            <div class="mt-4 p-4 bg-slate-800 rounded-lg border border-slate-700">
+                <h4 class="font-bold text-orange-400 mb-2">インサイト:</h4>
+                <p class="text-sm text-slate-300">
+                    <strong>EPA 2（解体・発注）</strong>では「見極め」と「保存」にLv.5の習熟が即座に要求される一方、
+                    <strong>EPA 8（メニュー開発）</strong>では「調味」と「盛り付け」の創造性が求められます。
+                    ポジションによって、必要とされる「能力のブレンド」が異なることがわかります。
+                </p>
+            </div>
+        </section>
+
+        <!-- セクション 4: ケーススタディ：信頼のギャップ（レーダー図） -->
+        <section id="entrustment" class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="card">
+                <h3 class="text-2xl font-bold text-slate-800 mb-4">ケーススタディ：「メイン統括」の壁</h3>
+                <p class="text-slate-600 mb-6">
+                    焼きの技術が完璧な料理人が、なぜメインステーションを任せられないのか？
+                    <strong>EPA 1（冷菜）</strong>と <strong>EPA 5（メイン統括）</strong>の要求水準を比較します。
+                </p>
+                <div class="chart-container">
+                    <canvas id="radarChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="flex flex-col justify-center space-y-6">
+                <div class="bg-white p-6 rounded-lg shadow border-l-4 border-blue-500">
+                    <h4 class="font-bold text-lg text-slate-800 mb-2">EPA 1：冷菜ステーション運営</h4>
+                    <p class="text-slate-600 text-sm mb-3">焦点：精度とスピード</p>
+                    <ul class="text-sm space-y-2 text-slate-700">
+                        <li class="flex items-center"><span class="text-green-500 mr-2">✓</span> 高い <strong>切削技術 (Lv.5)</strong> が必須</li>
+                        <li class="flex items-center"><span class="text-green-500 mr-2">✓</span> 高い <strong>スピード (Lv.5)</strong> が必須</li>
+                        <li class="flex items-center"><span class="text-slate-400 mr-2">•</span> 複雑な火入れやチーム統括の要求は低い</li>
+                    </ul>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow border-l-4 border-orange-500">
+                    <h4 class="font-bold text-lg text-slate-800 mb-2">EPA 5：メイン統括・サービス管理</h4>
+                    <p class="text-slate-600 text-sm mb-3">焦点：全体調整とタイミング</p>
+                    <ul class="text-sm space-y-2 text-slate-700">
+                        <li class="flex items-center"><span class="text-orange-500 mr-2">!</span> 決定的な要素： <strong>連携・状況把握 (Lv.5)</strong></li>
+                        <li class="flex items-center"><span class="text-orange-500 mr-2">!</span> 決定的な要素： <strong>火入れ (Lv.5)</strong></li>
+                        <li class="flex items-center"><span class="text-slate-400 mr-2">•</span> 技術がLv.5でも、連携がLv.3ならこのEPAは<strong>「信頼不可」</strong></li>
+                    </ul>
+                </div>
+
+                <div class="bg-blue-50 p-4 rounded text-sm text-blue-900 italic">
+                    「技術が厨房への入場券なら、プロ意識（領域E）はステーションの鍵を受け取るための資格である。」
+                </div>
+            </div>
+        </section>
+
+        <!-- セクション 5: 信頼を支える柱（棒グラフ） -->
+        <section class="card">
+            <div class="mb-6">
+                <h3 class="text-2xl font-bold text-slate-800">信頼を支える「見えない柱」</h3>
+                <p class="text-slate-600 mt-2">
+                    全EPAの要求水準を分析すると、「領域E（プロ意識・連携）」が、上位の職務において一貫して高い水準を保っていることがわかります。
+                    衛生と連携は単なる「マナー」ではなく、プロとしての「安全装置」です。
+                </p>
+            </div>
+            <div class="chart-container">
+                <canvas id="barChart"></canvas>
+            </div>
+        </section>
+
+        <!-- セクション 6: マイルストーンの詳細（グリッド） -->
+        <section class="bg-slate-800 text-white rounded-xl p-8 shadow-xl">
+            <h3 class="text-2xl font-bold mb-6 text-center">マイルストーンの具体的な行動指標</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <!-- カード 1 -->
+                <div class="bg-slate-700 rounded-lg p-5 border border-slate-600">
+                    <h4 class="text-orange-400 font-bold mb-3 text-lg">Sub-Comp 8: 火入れ</h4>
+                    <ul class="space-y-3 text-sm text-slate-300">
+                        <li class="flex"><span class="font-bold w-12 text-slate-500">Lv 1</span><span>焦がさない。最低限の安全な加熱ができる。</span></li>
+                        <li class="flex"><span class="font-bold w-12 text-blue-400">Lv 3</span><span>狙った温度（ミディアム等）に安定して焼き上げられる。</span></li>
+                        <li class="flex"><span class="font-bold w-12 text-orange-500">Lv 5</span><span>音と香りで中心温度を予見し、食材の個体差に完璧に対応する。</span></li>
+                    </ul>
+                </div>
+
+                <!-- カード 2 -->
+                <div class="bg-slate-700 rounded-lg p-5 border border-slate-600">
+                    <h4 class="text-cyan-400 font-bold mb-3 text-lg">Sub-Comp 7: 切削技術</h4>
+                    <ul class="space-y-3 text-sm text-slate-300">
+                        <li class="flex"><span class="font-bold w-12 text-slate-500">Lv 1</span><span>形がバラバラ。動作が遅く、安全面に不安がある。</span></li>
+                        <li class="flex"><span class="font-bold w-12 text-blue-400">Lv 3</span><span>指示通りの大きさに、均一かつ正確に切り出せる。</span></li>
+                        <li class="flex"><span class="font-bold w-12 text-orange-500">Lv 5</span><span>美しさと食感を両立。目隠しをしても均一に切れるレベル。</span></li>
+                    </ul>
+                </div>
+
+                <!-- カード 3 -->
+                <div class="bg-slate-700 rounded-lg p-5 border border-slate-600">
+                    <h4 class="text-indigo-400 font-bold mb-3 text-lg">Sub-Comp 13: 連携・把握</h4>
+                    <ul class="space-y-3 text-sm text-slate-300">
+                        <li class="flex"><span class="font-bold w-12 text-slate-500">Lv 1</span><span>自分の作業に手一杯で、周囲の状況が見えていない。</span></li>
+                        <li class="flex"><span class="font-bold w-12 text-blue-400">Lv 3</span><span>次の指示を予測して動き、隣のポジションをサポートできる。</span></li>
+                        <li class="flex"><span class="font-bold w-12 text-orange-500">Lv 5</span><span>厨房全体の空気を支配。遅れを察知し、先回りして指示・調整する。</span></li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t mt-12 py-8 text-center text-slate-500 text-sm">
+        <p>医学教育(CBME)の原則に基づく教育設計。教育用サンプルインフォグラフィック</p>
+        <p class="mt-2">HANDS-FDF@PCIJ all rights reserved © 2026  </p>
+    </footer>
+
+    <script>
+        // --- データ定義 ---
+        
+        const subCompetencies = [
+            '1. 見極め', '2. 保存管理', '3. 原価意識', 
+            '4. 器具習熟', '5. メンテ', 
+            '6. 下処理', '7. 切削技術', '8. 火入れ', '9. 調味', 
+            '10. 盛り付け', '11. スピード', 
+            '12. 衛生安全', '13. 連携把握'
+        ];
+
+        const epas = [
+            'EPA 8: メニュー開発',
+            'EPA 7: 衛生監督',
+            'EPA 6: デザート仕上げ',
+            'EPA 5: メイン・サービス管理',
+            'EPA 4: 魚料理・温菜',
+            'EPA 3: ソース・出汁作成',
+            'EPA 2: 解体・発注',
+            'EPA 1: 冷菜ステーション'
+        ];
+
+        // マトリックスデータ（行=EPA, 列=SubComp）
+        // Plotlyヒートマップのロジックに合わせて逆順で定義
+        const matrixData = [
+            [5,3,5,3,2,3,3,4,5,5,2,3,2], // EPA 8
+            [3,5,2,4,5,3,2,2,1,1,1,5,4], // EPA 7
+            [3,3,2,4,3,3,3,4,4,5,5,4,3], // EPA 6
+            [4,2,2,4,3,3,3,5,4,4,4,3,5], // EPA 5
+            [4,2,2,4,3,3,3,5,5,4,4,3,4], // EPA 4
+            [4,4,3,3,3,4,3,5,5,2,2,4,2], // EPA 3
+            [5,5,5,4,4,5,4,1,1,1,2,4,2], // EPA 2
+            [2,3,2,4,3,4,5,1,4,5,5,4,4]  // EPA 1
+        ];
+
+        // --- チャート 1: サンバースト図 (Plotly) ---
+        const sunburstData = [{
+            type: "sunburst",
+            labels: [
+                "料理人の実力", 
+                "A. 食材リテラシー", "B. ツール・マスタリー", "C. テクニカル・スキル", "D. プレゼンテーション", "E. プロ意識・連携",
+                "1. 見極め", "2. 保存管理", "3. 原価意識",
+                "4. 器具習熟", "5. メンテナンス",
+                "6. 下処理", "7. 切削技術", "8. 火入れ", "9. 調味",
+                "10. 盛り付け", "11. スピード",
+                "12. 衛生安全", "13. 連携・把握"
+            ],
+            parents: [
+                "", 
+                "料理人の実力", "料理人の実力", "料理人の実力", "料理人の実力", "料理人の実力",
+                "A. 食材リテラシー", "A. 食材リテラシー", "A. 食材リテラシー",
+                "B. ツール・マスタリー", "B. ツール・マスタリー",
+                "C. テクニカル・スキル", "C. テクニカル・スキル", "C. テクニカル・スキル", "C. テクニカル・スキル",
+                "D. プレゼンテーション", "D. プレゼンテーション",
+                "E. プロ意識・連携", "E. プロ意識・連携"
+            ],
+            values: [13, 3, 2, 4, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+            outsidetextfont: {size: 14, color: "#374151"},
+            leaf: {opacity: 0.8},
+            marker: {line: {width: 2}, colors: ["#ffffff", "#2563EB", "#06B6D4", "#14B8A6", "#4F46E5", "#F97316"]},
+            branchvalues: 'total'
+        }];
+
+        const sunburstLayout = {
+            margin: {l: 0, r: 0, b: 0, t: 0},
+            sunburstcolorway:["#2563EB", "#06B6D4", "#14B8A6", "#4F46E5", "#F97316"]
+        };
+
+        Plotly.newPlot('sunburstChart', sunburstData, sunburstLayout, {responsive: true, displayModeBar: false});
+
+        // --- チャート 2: ヒートマップ (Plotly) ---
+        const heatmapData = [{
+            z: matrixData,
+            x: subCompetencies,
+            y: epas,
+            type: 'heatmap',
+            colorscale: [
+                [0, '#0f172a'], // ダークネイビー
+                [0.2, '#1e293b'],
+                [0.4, '#334155'],
+                [0.6, '#2563EB'], // ブルー
+                [0.8, '#06B6D4'], // シアン
+                [1, '#F97316']    // オレンジ (Lv.5)
+            ],
+            showscale: true,
+            xgap: 2,
+            ygap: 2
+        }];
+
+        const heatmapLayout = {
+            margin: {t: 20, r: 50, b: 100, l: 150},
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            font: {color: 'white', family: 'Noto Sans JP'},
+            xaxis: {tickangle: -45},
+        };
+
+        Plotly.newPlot('heatmapChart', heatmapData, heatmapLayout, {responsive: true, displayModeBar: false});
+
+        // --- チャート 3: レーダー図 (Chart.js) ---
+        // ラベルの折り返しヘルパー
+        function wrapLabel(str, maxLen) {
+            if (str.length <= maxLen) return str;
+            const words = str.split(' ');
+            if (words.length === 1) {
+                // 日本語の場合、文字数で分割
+                const res = [];
+                for(let i=0; i<str.length; i+=maxLen) {
+                    res.push(str.substring(i, i+maxLen));
+                }
+                return res;
+            }
+            const lines = [];
+            let currentLine = words[0];
+            for (let i = 1; i < words.length; i++) {
+                if ((currentLine + " " + words[i]).length <= maxLen) {
+                    currentLine += " " + words[i];
+                } else {
+                    lines.push(currentLine);
+                    currentLine = words[i];
+                }
+            }
+            lines.push(currentLine);
+            return lines;
+        }
+
+        const radarLabels = subCompetencies.map(l => wrapLabel(l, 6));
+        
+        // EPA 1 (Cold) と EPA 5 (Main) のデータを抽出
+        const epa1Data = matrixData[7]; 
+        const epa5Data = matrixData[3];
+
+        const ctxRadar = document.getElementById('radarChart').getContext('2d');
+        new Chart(ctxRadar, {
+            type: 'radar',
+            data: {
+                labels: radarLabels,
+                datasets: [
+                    {
+                        label: 'EPA 1: 冷菜ステーション',
+                        data: epa1Data,
+                        fill: true,
+                        backgroundColor: 'rgba(6, 182, 212, 0.2)',
+                        borderColor: 'rgb(6, 182, 212)',
+                        pointBackgroundColor: 'rgb(6, 182, 212)',
+                        pointBorderColor: '#fff'
+                    },
+                    {
+                        label: 'EPA 5: メイン統括',
+                        data: epa5Data,
+                        fill: true,
+                        backgroundColor: 'rgba(249, 115, 22, 0.2)',
+                        borderColor: 'rgb(249, 115, 22)',
+                        pointBackgroundColor: 'rgb(249, 115, 22)',
+                        pointBorderColor: '#fff'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: { color: '#E2E8F0' },
+                        grid: { color: '#E2E8F0' },
+                        pointLabels: {
+                            font: { size: 11, family: 'Noto Sans JP' },
+                            color: '#475569'
+                        },
+                        suggestedMin: 0,
+                        suggestedMax: 5,
+                        ticks: { stepSize: 1, backdropColor: 'transparent' }
+                    }
+                },
+                plugins: {
+                    legend: { 
+                        position: 'top',
+                        labels: { font: { family: 'Noto Sans JP' } }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            title: function(tooltipItems) {
+                                const item = tooltipItems[0];
+                                let label = item.chart.data.labels[item.dataIndex];
+                                if (Array.isArray(label)) {
+                                    return label.join('');
+                                } else {
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // --- チャート 4: 棒グラフ - 領域別平均 (Chart.js) ---
+        function getDomainAvg(indices) {
+            let sum = 0;
+            let count = 0;
+            matrixData.forEach(row => {
+                indices.forEach(idx => {
+                    sum += row[idx];
+                    count++;
+                });
+            });
+            return (sum / count).toFixed(2);
+        }
+
+        const domainAvgs = [
+            getDomainAvg([0,1,2]),    // A
+            getDomainAvg([3,4]),      // B
+            getDomainAvg([5,6,7,8]),  // C
+            getDomainAvg([9,10]),     // D
+            getDomainAvg([11,12])     // E
+        ];
+
+        const ctxBar = document.getElementById('barChart').getContext('2d');
+        new Chart(ctxBar, {
+            type: 'bar',
+            data: {
+                labels: ['A.食材理解', 'B.道具習熟', 'C.技術スキル', 'D.プレゼン', 'E.プロ意識'],
+                datasets: [{
+                    label: '平均要求レベル (全EPA)',
+                    data: domainAvgs,
+                    backgroundColor: ['#2563EB', '#06B6D4', '#14B8A6', '#4F46E5', '#F97316'],
+                    borderWidth: 0,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 5,
+                        grid: { color: '#F1F5F9' },
+                        title: { display: true, text: '平均要求レベル (1-5)', font: { family: 'Noto Sans JP' } }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { family: 'Noto Sans JP' } }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            title: function(tooltipItems) {
+                                return tooltipItems[0].label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+    </script>
+</body>
+</html>
